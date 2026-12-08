@@ -1,0 +1,496 @@
+---
+import '@fontsource/ibm-plex-mono/400.css';
+import '@fontsource/ibm-plex-mono/500.css';
+import '@fontsource/ibm-plex-mono/600.css';
+import '@fontsource/ibm-plex-sans/400.css';
+import '@fontsource/ibm-plex-sans/500.css';
+import '@fontsource/ibm-plex-sans/600.css';
+
+const repo = 'https://github.com/nodaysidle/kureksistant';
+const demoGif = 'https://raw.githubusercontent.com/nodaysidle/kureksistant/main/docs/assets/demo.gif';
+const commands = [
+  {
+    id: 'window',
+    label: 'Window',
+    phrase: 'Make this window fullscreen.',
+    tool: 'hyprland.window.fullscreen',
+    result: 'Done. Window is fullscreen.',
+    meta: 'middle-click · voice'
+  },
+  {
+    id: 'reminder',
+    label: 'Reminder',
+    phrase: 'Remind me in twenty minutes to stretch.',
+    tool: 'reminder.create(delay=20m)',
+    result: 'Reminder set for 20 minutes.',
+    meta: 'Super+Shift+K · typed'
+  },
+  {
+    id: 'camera',
+    label: 'Camera',
+    phrase: 'Check the entrance camera.',
+    tool: 'camera.snapshot(rtsp=local)',
+    result: 'Entrance clear. No vehicle in the marked region.',
+    meta: 'opt-in · local RTSP'
+  },
+  {
+    id: 'search',
+    label: 'Search',
+    phrase: 'Search the web and summarise what changed.',
+    tool: 'search.deep(query=current)',
+    result: 'Summary ready. Sources kept with the answer.',
+    meta: 'your keys · no account'
+  },
+  {
+    id: 'phone',
+    label: 'Phone remote',
+    phrase: 'From my phone: lock the workstation.',
+    tool: 'remote.command(source=android)',
+    result: 'Workstation locked.',
+    meta: 'Tailscale · token-authenticated'
+  }
+];
+---
+
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Kureksistant is a headless voice assistant daemon for Arch Linux and Hyprland. No GUI, no account, your keys. Memory that cannot drift." />
+    <meta name="theme-color" content="#080a09" />
+    <meta property="og:title" content="Kureksistant — Voice control for Hyprland" />
+    <meta property="og:description" content="No GUI. No account. Your keys. Memory that cannot drift." />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content={demoGif} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <title>Kureksistant — Voice control for Hyprland</title>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="#top" aria-label="Kureksistant home"><span>K</span> KUREKSISTANT</a>
+      <nav aria-label="Primary">
+        <a href="#commands">Commands</a>
+        <a href="#memory">Memory</a>
+        <a href="#install">Install</a>
+        <a href={repo}>GitHub ↗</a>
+      </nav>
+    </header>
+
+    <main id="top">
+      <section class="hero shell">
+        <div class="hero-copy">
+          <p class="eyebrow">NODAYSIDLE / FLAGSHIP / ARCH + HYPRLAND</p>
+          <h1>Voice control<br />for Hyprland.</h1>
+          <p class="lede">No GUI. No account. Your keys.<br /><strong>Memory that cannot drift.</strong></p>
+          <p class="intro">
+            Kurek is a headless assistant daemon. Middle-click, say what you need, and it acts on your machine:
+            windows, reminders, files, search, cameras, and small chores through 28 tool modules.
+          </p>
+          <div class="actions">
+            <a class="button primary" href={repo}>View on GitHub</a>
+            <a class="button" href="#install">Install</a>
+          </div>
+          <dl class="proof" aria-label="Kureksistant facts">
+            <div><dt>28</dt><dd>tool modules</dd></div>
+            <div><dt>0</dt><dd>accounts</dd></div>
+            <div><dt>0</dt><dd>telemetry</dd></div>
+            <div><dt>1</dt><dd>daemon</dd></div>
+          </dl>
+        </div>
+
+        <aside class="terminal" aria-label="Example Kurek session">
+          <div class="terminal-head">
+            <span><i class="dot"></i> kurek.service</span>
+            <span class="status">ACTIVE</span>
+          </div>
+          <div class="wave" aria-hidden="true">
+            {Array.from({ length: 36 }).map((_, i) => <span style={`--h:${18 + ((i * 17) % 58)}%`}></span>)}
+          </div>
+          <div class="transcript">
+            <p><span class="who">YOU</span> Make this window fullscreen.</p>
+            <p><span class="who tool">TOOL</span> hyprland.window.fullscreen</p>
+            <p><span class="who kurek">KUREK</span> Done.</p>
+          </div>
+          <div class="terminal-foot">
+            <span>middle-click to talk</span>
+            <span>Super+Shift+K to type</span>
+          </div>
+        </aside>
+      </section>
+
+      <section class="demo shell" aria-labelledby="demo-title">
+        <div class="section-head">
+          <p>00 / DEMO</p>
+          <h2 id="demo-title">Effects, not a GUI.</h2>
+        </div>
+        <figure>
+          <img src={demoGif} alt="Kureksistant demo: a typed reminder is set, then a voice command makes the window fullscreen." loading="eager" />
+          <figcaption>Typed reminder first. Voice fullscreen second. The desktop is the interface.</figcaption>
+        </figure>
+      </section>
+
+      <section id="commands" class="shell section">
+        <div class="section-head">
+          <p>01 / COMMANDS</p>
+          <h2>Say it. It acts.</h2>
+        </div>
+        <div class="command-layout">
+          <div class="command-list" role="tablist" aria-label="Example commands">
+            {commands.map((command, index) => (
+              <button
+                type="button"
+                role="tab"
+                aria-selected={index === 0 ? 'true' : 'false'}
+                data-command={command.id}
+                class={index === 0 ? 'active' : ''}
+              >
+                <span>{String(index + 1).padStart(2, '0')}</span>{command.label}
+              </button>
+            ))}
+          </div>
+          <article class="command-panel" aria-live="polite">
+            <p class="panel-label">SIMULATED TRANSCRIPT</p>
+            <blockquote id="command-phrase">“{commands[0].phrase}”</blockquote>
+            <dl>
+              <div><dt>Tool</dt><dd id="command-tool">{commands[0].tool}</dd></div>
+              <div><dt>Result</dt><dd id="command-result">{commands[0].result}</dd></div>
+              <div><dt>Route</dt><dd id="command-meta">{commands[0].meta}</dd></div>
+            </dl>
+          </article>
+        </div>
+      </section>
+
+      <section id="memory" class="shell section memory">
+        <div class="section-head">
+          <p>02 / ANTI-DRIFT MEMORY</p>
+          <h2>It cannot quietly<br />rewrite what it knows.</h2>
+        </div>
+        <div class="memory-grid">
+          <article>
+            <p class="file">rules.md</p>
+            <h3>You write the rules.</h3>
+            <p>Your rules live in a hand-written file. Kurek reads it. Kurek never edits it.</p>
+            <code>owner: you<br />write access: none</code>
+          </article>
+          <article>
+            <p class="file">ledger</p>
+            <h3>Learning is append-only.</h3>
+            <p>New knowledge is added as a new entry. Old entries are not silently mutated or erased.</p>
+            <code>+ entry 1042<br />+ entry 1043</code>
+          </article>
+          <article>
+            <p class="file">correction</p>
+            <h3>Corrections supersede.</h3>
+            <p>A correction replaces the current truth while preserving the history that led there.</p>
+            <code>1043 supersedes 1042<br />history retained</code>
+          </article>
+        </div>
+        <p class="memory-note">Kurek may propose a new rule. Nothing becomes a rule until you copy it in yourself.</p>
+      </section>
+
+      <section class="shell section">
+        <div class="section-head">
+          <p>03 / PIPELINE + PRIVACY</p>
+          <h2>Local where it can be.<br />Your keys where it cannot.</h2>
+        </div>
+        <ol class="pipeline">
+          <li><span>01</span><strong>Listen</strong><small>Middle-click or typed prompt</small></li>
+          <li><span>02</span><strong>Transcribe</strong><small>Cloud STT or local faster-whisper</small></li>
+          <li><span>03</span><strong>Think</strong><small>DeepSeek with rules + ledger</small></li>
+          <li><span>04</span><strong>Act</strong><small>28 local tool modules</small></li>
+          <li><span>05</span><strong>Speak</strong><small>xAI voice or local fallback</small></li>
+        </ol>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Part</th><th>Default</th><th>Local option</th></tr></thead>
+            <tbody>
+              <tr><td>Memory + rules</td><td>Your machine</td><td>Always local</td></tr>
+              <tr><td>Actions</td><td>Your machine</td><td>Always local</td></tr>
+              <tr><td>Speech-to-text</td><td>Your API key</td><td>faster-whisper</td></tr>
+              <tr><td>Reasoning</td><td>Your DeepSeek key</td><td>—</td></tr>
+              <tr><td>Voice</td><td>Your xAI key</td><td>spd-say fallback</td></tr>
+              <tr><td>Camera watcher</td><td>Off</td><td>Local RTSP + CPU detection</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="shell section split">
+        <article>
+          <p class="eyebrow">04 / PHONE REMOTE</p>
+          <h2>Your PC, from your pocket.</h2>
+          <p>
+            Kurek Remote for Android sends prompts over Tailscale. Remote access is off by default,
+            loopback-only until you explicitly enable a token-authenticated bind mode.
+          </p>
+          <code>phone → Tailscale → kurek.service</code>
+        </article>
+        <article>
+          <p class="eyebrow">05 / CAMERA WATCHER</p>
+          <h2>Local eyes. No cloud camera.</h2>
+          <p>
+            Opt-in RTSP watching detects vehicles in a marked region on the CPU and alerts once.
+            The stream stays on your network.
+          </p>
+          <code>RTSP → local detection → one alert</code>
+        </article>
+      </section>
+
+      <section id="install" class="shell section install">
+        <div class="section-head">
+          <p>06 / INSTALL</p>
+          <h2>Arch first. Honest limits.</h2>
+        </div>
+        <div class="install-grid">
+          <div>
+            <div class="code-head">
+              <span>terminal</span>
+              <button type="button" id="copy-install">Copy</button>
+            </div>
+            <pre id="install-code"><code>git clone https://github.com/nodaysidle/kureksistant.git
+cd kureksistant
+./install_linux.sh
+# add your keys to .env
+kurek doctor</code></pre>
+            <p class="small">Then add the Hyprland bindings from the README: middle-click to talk, Super+Shift+K to type.</p>
+          </div>
+          <div class="requirements">
+            <h3>Needs</h3>
+            <ul>
+              <li>Arch or Arch-based Linux</li>
+              <li>Hyprland on Wayland; Omarchy is the target</li>
+              <li>PipeWire, mpv, grim, wl-clipboard, libnotify</li>
+              <li>gcc, Python 3.10+, microphone</li>
+            </ul>
+            <h3>Keys</h3>
+            <ul>
+              <li><code>DEEPSEEK_API_KEY</code> + <code>XAI_API_KEY</code> for the default setup</li>
+              <li><code>GEMINI_API_KEY</code> recommended for screen/camera vision</li>
+              <li>Deepgram and OpenRouter optional</li>
+            </ul>
+          </div>
+        </div>
+        <div class="limits">
+          <p><strong>Limits:</strong> Arch-family installer; other distros untested. Best voice quality needs cloud keys. Licence: CC BY-NC 4.0, derived from FatihMakes’ JARVIS.</p>
+          <a href={repo}>Read the README and source ↗</a>
+        </div>
+      </section>
+    </main>
+
+    <footer class="shell">
+      <span>NODAYSIDLE</span>
+      <span>Deterministic, privacy-first software for Linux.</span>
+      <a href="https://github.com/nodaysidle/omarchy-themes-nodaysidle">Omarchy themes ↗</a>
+    </footer>
+
+    <script define:vars={{ commands }}>
+      const buttons = document.querySelectorAll('[data-command]');
+      const phrase = document.querySelector('#command-phrase');
+      const tool = document.querySelector('#command-tool');
+      const result = document.querySelector('#command-result');
+      const meta = document.querySelector('#command-meta');
+
+      buttons.forEach((button) => {
+        button.addEventListener('click', () => {
+          const command = commands.find((item) => item.id === button.dataset.command);
+          if (!command) return;
+          buttons.forEach((item) => {
+            item.classList.toggle('active', item === button);
+            item.setAttribute('aria-selected', item === button ? 'true' : 'false');
+          });
+          phrase.textContent = `“${command.phrase}”`;
+          tool.textContent = command.tool;
+          result.textContent = command.result;
+          meta.textContent = command.meta;
+        });
+      });
+
+      const copyButton = document.querySelector('#copy-install');
+      const installCode = document.querySelector('#install-code');
+      copyButton?.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(installCode.textContent.trim());
+          copyButton.textContent = 'Copied';
+          setTimeout(() => (copyButton.textContent = 'Copy'), 1600);
+        } catch {
+          copyButton.textContent = 'Select manually';
+        }
+      });
+    </script>
+
+    <style>
+      :root {
+        --bg: #080a09;
+        --panel: #101410;
+        --panel-2: #0c100d;
+        --line: #26302a;
+        --text: #ece9df;
+        --muted: #9ba79d;
+        --accent: #e3a857;
+        --red: #e5484d;
+        --green: #8bd17c;
+        --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+        --sans: "IBM Plex Sans", Inter, ui-sans-serif, system-ui, sans-serif;
+      }
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; background: var(--bg); }
+      body {
+        margin: 0;
+        background:
+          linear-gradient(var(--line) 1px, transparent 1px),
+          linear-gradient(90deg, var(--line) 1px, transparent 1px),
+          var(--bg);
+        background-size: 72px 72px;
+        background-position: center top;
+        color: var(--text);
+        font-family: var(--sans);
+        line-height: 1.55;
+      }
+      body::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        background: radial-gradient(circle at 78% 8%, rgba(227,168,87,.13), transparent 34rem), linear-gradient(rgba(8,10,9,.82), rgba(8,10,9,.96));
+        z-index: -1;
+      }
+      a { color: inherit; }
+      a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+      .shell { width: min(1180px, calc(100% - 40px)); margin-inline: auto; }
+      .topbar {
+        position: sticky; top: 0; z-index: 10;
+        display: flex; justify-content: space-between; align-items: center; gap: 24px;
+        padding: 16px max(20px, calc((100vw - 1180px) / 2));
+        border-bottom: 1px solid var(--line);
+        background: rgba(8,10,9,.9); backdrop-filter: blur(14px);
+        font-family: var(--mono); font-size: .82rem; letter-spacing: .08em;
+      }
+      .brand { text-decoration: none; font-weight: 600; }
+      .brand span { display: inline-grid; place-items: center; width: 28px; height: 28px; margin-right: 10px; border: 1px solid var(--accent); color: var(--accent); }
+      nav { display: flex; gap: 22px; }
+      nav a { color: var(--muted); text-decoration: none; }
+      nav a:hover { color: var(--accent); }
+      .hero { display: grid; grid-template-columns: 1.05fr .95fr; gap: 56px; align-items: center; padding: 92px 0 72px; }
+      .eyebrow, .section-head p, .panel-label, .file {
+        margin: 0 0 18px; color: var(--accent); font-family: var(--mono);
+        font-size: .78rem; font-weight: 600; letter-spacing: .14em;
+      }
+      h1, h2, h3 { font-family: var(--mono); font-weight: 500; letter-spacing: -.045em; }
+      h1 { margin: 0; font-size: clamp(3.4rem, 8vw, 6.8rem); line-height: .94; }
+      h2 { margin: 0; font-size: clamp(2.2rem, 5vw, 4.2rem); line-height: 1.02; }
+      h3 { font-size: 1.35rem; line-height: 1.2; }
+      .lede { margin: 30px 0 18px; font-family: var(--mono); font-size: clamp(1.15rem, 2.4vw, 1.55rem); line-height: 1.45; }
+      .lede strong { color: var(--accent); font-weight: 600; }
+      .intro { max-width: 620px; color: var(--muted); font-size: 1.08rem; }
+      .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
+      .button {
+        padding: 13px 18px; border: 1px solid var(--line); color: var(--text);
+        font-family: var(--mono); font-size: .9rem; text-decoration: none; background: rgba(16,20,16,.72);
+      }
+      .button.primary { border-color: var(--accent); background: var(--accent); color: #171006; font-weight: 600; }
+      .button:hover { transform: translateY(-1px); }
+      .proof { display: grid; grid-template-columns: repeat(4, 1fr); margin: 46px 0 0; border-top: 1px solid var(--line); border-left: 1px solid var(--line); }
+      .proof div { padding: 16px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); background: rgba(16,20,16,.58); }
+      .proof dt { font-family: var(--mono); font-size: 1.7rem; color: var(--accent); }
+      .proof dd { margin: 2px 0 0; color: var(--muted); font-size: .86rem; }
+      .terminal, .command-panel, .memory-grid article, .split article, figure {
+        border: 1px solid var(--line); background: rgba(16,20,16,.88);
+        box-shadow: 18px 18px 0 rgba(0,0,0,.24);
+      }
+      .terminal { padding: 22px; font-family: var(--mono); }
+      .terminal-head, .terminal-foot { display: flex; justify-content: space-between; gap: 16px; color: var(--muted); font-size: .8rem; }
+      .dot { display: inline-block; width: 8px; height: 8px; margin-right: 8px; border-radius: 50%; background: var(--red); box-shadow: 0 0 16px var(--red); }
+      .status { color: var(--green); }
+      .wave { display: flex; align-items: center; gap: 5px; height: 132px; margin: 30px 0; border-block: 1px solid var(--line); }
+      .wave span { flex: 1; height: var(--h); min-height: 8px; background: var(--accent); opacity: .86; animation: pulse 1.8s ease-in-out infinite alternate; }
+      .wave span:nth-child(3n) { animation-delay: -.5s; opacity: .55; }
+      .wave span:nth-child(4n) { animation-delay: -1s; }
+      @keyframes pulse { from { transform: scaleY(.72); } to { transform: scaleY(1.08); } }
+      .transcript p { margin: 14px 0; }
+      .who { display: inline-block; min-width: 72px; color: var(--muted); font-size: .76rem; letter-spacing: .1em; }
+      .who.tool { color: var(--accent); }
+      .who.kurek { color: var(--green); }
+      .terminal-foot { margin-top: 28px; padding-top: 16px; border-top: 1px solid var(--line); }
+      .section { padding: 86px 0; border-top: 1px solid var(--line); }
+      .demo { padding: 0 0 86px; }
+      .section-head { display: grid; grid-template-columns: 240px 1fr; gap: 32px; align-items: start; margin-bottom: 42px; }
+      figure { margin: 0; padding: 14px; }
+      figure img { display: block; width: 100%; height: auto; border: 1px solid var(--line); background: #000; }
+      figcaption { padding: 14px 4px 2px; color: var(--muted); font-family: var(--mono); font-size: .86rem; }
+      .command-layout { display: grid; grid-template-columns: 300px 1fr; gap: 28px; }
+      .command-list { display: grid; align-content: start; border-top: 1px solid var(--line); }
+      .command-list button {
+        display: flex; gap: 18px; align-items: center; padding: 18px 14px;
+        border: 0; border-bottom: 1px solid var(--line); background: transparent; color: var(--muted);
+        font-family: var(--mono); font-size: 1rem; text-align: left; cursor: pointer;
+      }
+      .command-list button span { color: var(--accent); font-size: .78rem; }
+      .command-list button:hover, .command-list button.active { background: var(--panel); color: var(--text); }
+      .command-panel { padding: clamp(24px, 5vw, 52px); }
+      blockquote { margin: 0 0 38px; font-family: var(--mono); font-size: clamp(1.8rem, 4vw, 3.2rem); line-height: 1.16; letter-spacing: -.04em; }
+      .command-panel dl { margin: 0; border-top: 1px solid var(--line); }
+      .command-panel dl div { display: grid; grid-template-columns: 120px 1fr; gap: 20px; padding: 15px 0; border-bottom: 1px solid var(--line); }
+      .command-panel dt { color: var(--muted); font-family: var(--mono); font-size: .8rem; letter-spacing: .1em; text-transform: uppercase; }
+      .command-panel dd { margin: 0; font-family: var(--mono); overflow-wrap: anywhere; }
+      .memory-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+      .memory-grid article, .split article { padding: 28px; }
+      .memory-grid p:not(.file), .split p { color: var(--muted); }
+      code { font-family: var(--mono); color: var(--accent); overflow-wrap: anywhere; }
+      .memory-grid code, .split code { display: block; margin-top: 24px; padding-top: 18px; border-top: 1px solid var(--line); line-height: 1.7; }
+      .memory-note { margin: 28px 0 0; padding: 20px; border-left: 3px solid var(--accent); background: rgba(227,168,87,.08); font-family: var(--mono); }
+      .pipeline { display: grid; grid-template-columns: repeat(5, 1fr); margin: 0 0 34px; padding: 0; list-style: none; border-top: 1px solid var(--line); border-left: 1px solid var(--line); }
+      .pipeline li { min-height: 170px; padding: 20px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); background: rgba(16,20,16,.72); }
+      .pipeline span { display: block; margin-bottom: 42px; color: var(--accent); font-family: var(--mono); font-size: .78rem; }
+      .pipeline strong { display: block; font-family: var(--mono); font-size: 1.15rem; }
+      .pipeline small { color: var(--muted); }
+      .table-wrap { overflow-x: auto; border: 1px solid var(--line); background: rgba(16,20,16,.82); }
+      table { width: 100%; border-collapse: collapse; min-width: 680px; }
+      th, td { padding: 16px 18px; border-bottom: 1px solid var(--line); text-align: left; }
+      th { color: var(--accent); font-family: var(--mono); font-size: .78rem; letter-spacing: .1em; text-transform: uppercase; }
+      td { color: var(--muted); }
+      td:first-child { color: var(--text); font-family: var(--mono); }
+      tr:last-child td { border-bottom: 0; }
+      .split { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+      .split h2 { font-size: clamp(2rem, 4vw, 3.2rem); }
+      .install-grid { display: grid; grid-template-columns: 1.15fr .85fr; gap: 34px; align-items: start; }
+      .code-head { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; border: 1px solid var(--line); border-bottom: 0; background: var(--panel); color: var(--muted); font-family: var(--mono); font-size: .8rem; }
+      .code-head button { border: 1px solid var(--line); background: transparent; color: var(--accent); padding: 6px 10px; font-family: var(--mono); cursor: pointer; }
+      pre { margin: 0; padding: 24px; overflow-x: auto; border: 1px solid var(--line); background: #050706; color: var(--text); font-family: var(--mono); line-height: 1.75; }
+      pre code { color: inherit; }
+      .small { color: var(--muted); }
+      .requirements h3 { margin-top: 0; }
+      .requirements ul { padding-left: 20px; color: var(--muted); }
+      .requirements li { margin: 9px 0; }
+      .limits { display: flex; justify-content: space-between; gap: 28px; margin-top: 38px; padding: 22px; border: 1px solid var(--line); background: rgba(227,168,87,.07); }
+      .limits p { margin: 0; color: var(--muted); }
+      .limits a { flex: 0 0 auto; color: var(--accent); font-family: var(--mono); }
+      footer { display: flex; justify-content: space-between; gap: 24px; padding: 34px 0 48px; border-top: 1px solid var(--line); color: var(--muted); font-family: var(--mono); font-size: .84rem; }
+      footer span:first-child { color: var(--text); letter-spacing: .12em; }
+      footer a { color: var(--accent); }
+      @media (max-width: 900px) {
+        nav a:not(:last-child) { display: none; }
+        .hero, .command-layout, .install-grid, .split { grid-template-columns: 1fr; }
+        .hero { padding-top: 58px; }
+        .section-head { grid-template-columns: 1fr; gap: 8px; }
+        .memory-grid { grid-template-columns: 1fr; }
+        .pipeline { grid-template-columns: 1fr 1fr; }
+        .limits, footer { flex-direction: column; }
+      }
+      @media (max-width: 560px) {
+        .shell { width: calc(100% - 28px); }
+        .proof { grid-template-columns: 1fr 1fr; }
+        .pipeline { grid-template-columns: 1fr; }
+        .pipeline li { min-height: auto; }
+        .pipeline span { margin-bottom: 18px; }
+        .command-panel dl div { grid-template-columns: 1fr; gap: 4px; }
+        .terminal-foot { flex-direction: column; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        html { scroll-behavior: auto; }
+        .wave span { animation: none; }
+        .button:hover { transform: none; }
+      }
+    </style>
+  </body>
+</html>
