@@ -498,6 +498,7 @@ kurek doctor</code></pre>
       .split { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
       .split h2 { font-size: clamp(2rem, 4vw, 3.2rem); }
       .install-grid { display: grid; grid-template-columns: 1.15fr .85fr; gap: 34px; align-items: start; }
+      .install-grid > *, .command-layout > *, .split > *, .section-head > * { min-width: 0; }
       .code-head { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; border: 1px solid var(--line); border-bottom: 0; background: var(--panel); color: var(--muted); font-family: var(--mono); font-size: .8rem; }
       .code-head button { border: 1px solid var(--line); background: transparent; color: var(--lime); padding: 6px 10px; font-family: var(--mono); cursor: pointer; }
       pre { margin: 0; padding: 24px; overflow-x: auto; border: 1px solid var(--line); background: #070a12; color: var(--text); font-family: var(--mono); line-height: 1.75; }
