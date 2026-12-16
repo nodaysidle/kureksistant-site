@@ -304,9 +304,12 @@ const commands = [
             <pre id="install-code"><code>git clone https://github.com/nodaysidle/kureksistant.git
 cd kureksistant
 ./install_linux.sh
-# add your keys to .env
-kurek doctor</code></pre>
-            <p class="small">Then add the Hyprland bindings from the README: middle-click to talk, Super+Shift+K to type.</p>
+# add your keys to .env (created from .env.example)
+systemctl --user restart kurek.service   # the installer started it before your keys existed
+kurek doctor
+kurek status</code></pre>
+            <p class="small">Then add the Hyprland bindings from docs/INSTALL.md and reload Hyprland: middle-click to talk, Super+Shift+K to type.</p>
+            <p class="small">First install downloads about 150 MB (Playwright's Chromium plus Python wheels). In the fresh-install test on 2026-12-15 that took under a minute on a fast connection; slower networks will take minutes.</p>
           </div>
           <div class="requirements">
             <h3>Needs</h3>
@@ -320,7 +323,7 @@ kurek doctor</code></pre>
             <ul>
               <li><code>DEEPSEEK_API_KEY</code> + <code>OPENROUTER_API_KEY</code> for the default setup</li>
               <li><code>GEMINI_API_KEY</code> recommended for screen/camera vision</li>
-              <li>Deepgram optional</li>
+              <li><code>DEEPGRAM_API_KEY</code> optional for cloud speech-to-text</li>
             </ul>
           </div>
         </div>
